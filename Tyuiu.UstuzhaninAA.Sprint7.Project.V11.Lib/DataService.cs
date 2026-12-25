@@ -21,6 +21,17 @@ namespace Tyuiu.UstuzhaninAA.Sprint7.Project.V11.Lib
     {
         private const string Separator = ";";
         private static readonly Encoding Utf8Bom = new UTF8Encoding(true);
+        private static readonly string[] DateFormats = { "dd.MM.yyyy", "yyyy-MM-dd" };
+
+        private static DateTime ParseDate(string raw)
+        {
+            return DateTime.ParseExact(raw.Trim(), DateFormats, CultureInfo.InvariantCulture, DateTimeStyles.None);
+        }
+
+        private static string CleanField(string value)
+        {
+            return (value ?? string.Empty).Replace(";", ",").Replace("\r", " ").Replace("\n", " ").Trim();
+        }
 
         public void SaveEmployees(string filePath, IEnumerable<Employee> employees)
         {
@@ -38,9 +49,9 @@ namespace Tyuiu.UstuzhaninAA.Sprint7.Project.V11.Lib
                     CleanField(e.MiddleName),
                     CleanField(e.Address),
                     CleanField(e.Phone),
-                    e.BirthDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                    e.BirthDate.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture),
                     CleanField(e.Position),
-                    e.HireDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                    e.HireDate.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture),
                     e.ExperienceYears.ToString(CultureInfo.InvariantCulture),
                     CleanField(e.Education),
                     e.Salary.ToString(CultureInfo.InvariantCulture),
@@ -63,19 +74,19 @@ namespace Tyuiu.UstuzhaninAA.Sprint7.Project.V11.Lib
 
                 result.Add(new Employee
                 {
-                    Id = int.Parse(p[0], CultureInfo.InvariantCulture),
-                    LastName = p[1],
-                    FirstName = p[2],
-                    MiddleName = p[3],
-                    Address = p[4],
-                    Phone = p[5],
-                    BirthDate = DateTime.ParseExact(p[6], "yyyy-MM-dd", CultureInfo.InvariantCulture),
-                    Position = p[7],
-                    HireDate = DateTime.ParseExact(p[8], "yyyy-MM-dd", CultureInfo.InvariantCulture),
-                    ExperienceYears = int.Parse(p[9], CultureInfo.InvariantCulture),
-                    Education = p[10],
-                    Salary = decimal.Parse(p[11], CultureInfo.InvariantCulture),
-                    DepartmentName = p[12]
+                    Id = int.Parse(p[0].Trim(), CultureInfo.InvariantCulture),
+                    LastName = p[1].Trim(),
+                    FirstName = p[2].Trim(),
+                    MiddleName = p[3].Trim(),
+                    Address = p[4].Trim(),
+                    Phone = p[5].Trim(),
+                    BirthDate = ParseDate(p[6]),
+                    Position = p[7].Trim(),
+                    HireDate = ParseDate(p[8]),
+                    ExperienceYears = int.Parse(p[9].Trim(), CultureInfo.InvariantCulture),
+                    Education = p[10].Trim(),
+                    Salary = decimal.Parse(p[11].Trim().Replace(" ", "").Replace(",", "."), CultureInfo.InvariantCulture),
+                    DepartmentName = p[12].Trim()
                 });
             }
 
@@ -93,7 +104,7 @@ namespace Tyuiu.UstuzhaninAA.Sprint7.Project.V11.Lib
                     CleanField(m.LastName),
                     CleanField(m.FirstName),
                     CleanField(m.MiddleName),
-                    m.BirthDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
+                    m.BirthDate.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)));
             }
             File.WriteAllLines(filePath, lines, Utf8Bom);
         }
@@ -111,12 +122,12 @@ namespace Tyuiu.UstuzhaninAA.Sprint7.Project.V11.Lib
 
                 result.Add(new FamilyMember
                 {
-                    Id = int.Parse(p[0], CultureInfo.InvariantCulture),
-                    EmployeeId = int.Parse(p[1], CultureInfo.InvariantCulture),
-                    LastName = p[2],
-                    FirstName = p[3],
-                    MiddleName = p[4],
-                    BirthDate = DateTime.ParseExact(p[5], "yyyy-MM-dd", CultureInfo.InvariantCulture)
+                    Id = int.Parse(p[0].Trim(), CultureInfo.InvariantCulture),
+                    EmployeeId = int.Parse(p[1].Trim(), CultureInfo.InvariantCulture),
+                    LastName = p[2].Trim(),
+                    FirstName = p[3].Trim(),
+                    MiddleName = p[4].Trim(),
+                    BirthDate = ParseDate(p[5])
                 });
             }
             return result;
@@ -150,10 +161,10 @@ namespace Tyuiu.UstuzhaninAA.Sprint7.Project.V11.Lib
 
                 result.Add(new Department
                 {
-                    Id = int.Parse(p[0], CultureInfo.InvariantCulture),
-                    Name = p[1],
-                    StaffCount = int.Parse(p[2], CultureInfo.InvariantCulture),
-                    MonthlyPayroll = decimal.Parse(p[3], CultureInfo.InvariantCulture)
+                    Id = int.Parse(p[0].Trim(), CultureInfo.InvariantCulture),
+                    Name = p[1].Trim(),
+                    StaffCount = int.Parse(p[2].Trim(), CultureInfo.InvariantCulture),
+                    MonthlyPayroll = decimal.Parse(p[3].Trim().Replace(" ", "").Replace(",", "."), CultureInfo.InvariantCulture)
                 });
             }
             return result;
@@ -207,11 +218,6 @@ namespace Tyuiu.UstuzhaninAA.Sprint7.Project.V11.Lib
                 MaxSalary = list.Max(e => e.Salary),
                 AverageExperience = Math.Round(list.Average(e => e.ExperienceYears), 1)
             };
-        }
-
-        private static string CleanField(string value)
-        {
-            return (value ?? string.Empty).Replace(";", ",").Replace("\r", " ").Replace("\n", " ").Trim();
         }
     }
 }

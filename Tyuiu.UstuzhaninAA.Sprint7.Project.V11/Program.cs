@@ -10,7 +10,7 @@ namespace Tyuiu.UstuzhaninAA.Sprint7.Project.V11
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new FormMainHr());
+            Application.Run(new FormMain());
         }
     }
 }

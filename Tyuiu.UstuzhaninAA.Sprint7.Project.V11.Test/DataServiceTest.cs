@@ -13,7 +13,7 @@ namespace Tyuiu.UstuzhaninAA.Sprint7.Project.V11.Test
         public void ValidSaveAndLoadEmployees()
         {
             var ds = new DataService();
-            var tempPath = Path.Combine(Path.GetTempPath(), $"employees_{Guid.NewGuid():N}.csv");
+            var tempPath = Path.Combine(Path.GetTempPath(), $"database_{Guid.NewGuid():N}.csv");
             var source = new List<Employee>
             {
                 new Employee
@@ -40,7 +40,6 @@ namespace Tyuiu.UstuzhaninAA.Sprint7.Project.V11.Test
                 var loaded = ds.LoadEmployees(tempPath);
 
                 Assert.HasCount(1, loaded);
-
                 Assert.AreEqual("Иванов", loaded[0].LastName);
                 Assert.AreEqual(85000m, loaded[0].Salary);
             }
@@ -71,7 +70,6 @@ namespace Tyuiu.UstuzhaninAA.Sprint7.Project.V11.Test
 
             var filtered = ds.SearchAndFilter(items, "", "ИТ");
             Assert.HasCount(2, filtered);
-
         }
     }
 }
